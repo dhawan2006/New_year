@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ensureGsap } from "@/lib/motion/gsap";
-import { verifyCredentials } from "@/lib/auth/verify";
+import { formatCgpaInput, formatDobInput, verifyCredentials } from "@/lib/auth/verify";
 import type { ExperienceContent } from "@/lib/types";
 
 export interface PrivateEntryStageProps {
@@ -208,7 +208,7 @@ export default function PrivateEntryStage({
                 id="entry-dob"
                 name="dob"
                 type="text"
-                inputMode="text"
+                inputMode="numeric"
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={copy.dobPlaceholder}
@@ -218,8 +218,15 @@ export default function PrivateEntryStage({
                 aria-describedby={errorVisible ? "entry-error" : undefined}
                 onFocus={() => setFocused("dob")}
                 onBlur={() => setFocused(null)}
+                onKeyDown={(e) => {
+                  // Allow seamless backspacing across auto-inserted hyphens.
+                  if (e.key === "Backspace" && dob.endsWith("-")) {
+                    e.preventDefault();
+                    setDob(dob.slice(0, -2));
+                  }
+                }}
                 onChange={(e) => {
-                  setDob(e.target.value);
+                  setDob(formatDobInput(e.target.value));
                   if (errorVisible) setErrorVisible(false);
                 }}
                 className="ig-field__input"
@@ -248,7 +255,7 @@ export default function PrivateEntryStage({
                 onFocus={() => setFocused("cgpa")}
                 onBlur={() => setFocused(null)}
                 onChange={(e) => {
-                  setCgpa(e.target.value);
+                  setCgpa(formatCgpaInput(e.target.value));
                   if (errorVisible) setErrorVisible(false);
                 }}
                 className="ig-field__input"
