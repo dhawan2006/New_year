@@ -1,0 +1,22 @@
+:root {
+  --color-bg-light: #e8e8e8;
+  --color-bg-dark: #030303;
+  --color-ink: #030303;
+  --color-ink-inverse: #e8e8e8;
+  --color-ink-muted: #a6a6a6;
+  --color-pure-black: #000000;
+  --color-pure-white: #ffffff;
+
+  --font-sans: "HelveticaNeueRegular", sans-serif;
+  --font-light: "HelveticaNeueLight", sans-serif;
+  --font-display: "PSTimes", serif;
+
+  --bp-mobile: 432px;
+  --bp-tablet: 1024px;
+  --bp-desktop: 1440px;
+  --bp-wide: 1915.2px;
+
+  --ease-in-expo: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.4, 0, 0, 1);
+  --ease-circle-draw: cubic-bezier(0.4, 0, 0, 1);
+}

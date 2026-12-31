@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+uniform float uProgress;attribute vec2 layoutUv;varying vec2 vUv;varying vec2 vLayoutUv;void main(){vUv=uv;vLayoutUv=layoutUv;vec3 transformedPosition=position.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(transformedPosition,1.0);}

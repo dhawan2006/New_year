@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+varying vec2 vUv;uniform float uAlpha;uniform vec2 uResolution;uniform sampler2D uTexture;void main(){vec2 uv=vUv;vec2 screenUv=gl_FragCoord.xy/uResolution;vec3 color=texture2D(uTexture,screenUv).rgb;gl_FragColor=vec4(color,uAlpha);}

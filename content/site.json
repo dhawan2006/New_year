@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "title": "A Message Meant For One",
+    "description": "A private interactive experience."
+  },
+  "entry": {
+    "heading": "A MESSAGE MEANT FOR ONE.",
+    "supporting": "This message is meant for one person. The details below will decide whether that person is you.",
+    "dobLabel": "DATE OF BIRTH",
+    "dobPlaceholder": "DD-MM-YY",
+    "cgpaLabel": "CURRENT CGPA",
+    "cgpaPlaceholder": "0.00",
+    "submitLabel": "UNLOCK THE EXPERIENCE",
+    "verifyingLabel": "VERIFYING",
+    "unlockedLabel": "UNLOCKED",
+    "errorMessage": "Not you."
+  },
+  "unlocked": {
+    "scrollIndicator": "SCROLL TO DISCOVER",
+    "message": "You were the most beautiful part of last year, and you will be the most beautiful part of this year as well.",
+    "messageLines": [
+      "You were the most beautiful part of last year,",
+      "and you will be the most beautiful part",
+      "of this year as well."
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+uniform sampler2D uAtlas;uniform float uColorAlpha;uniform float uAlpha;uniform vec3 uColor;varying vec2 vUv;varying vec2 vLayoutUv;float median(float r,float g,float b){return max(min(r,g),min(max(r,g),b));}vec2 msdf(sampler2D tex,vec2 uv){vec3 texel=texture2D(tex,uv).rgb;float sigDist=median(texel.r,texel.g,texel.b)-0.5;return vec2(clamp(sigDist/fwidth(sigDist)+0.5,0.0,1.0),sigDist);}void main(){float alpha=uColorAlpha;vec2 sdf=msdf(uAtlas,vUv);alpha*=sdf.x;alpha*=uAlpha;if(alpha<0.01)discard;gl_FragColor.rgb=uColor;gl_FragColor.a=alpha;}

@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+uniform float uProgress;varying vec2 vUv;void main(){vUv=uv;vec3 newPosition=position.xyz;newPosition.xy*=0.25;newPosition.y*=0.2;newPosition.x-=0.75;newPosition.y-=0.75;gl_Position=vec4(newPosition,1.0);}

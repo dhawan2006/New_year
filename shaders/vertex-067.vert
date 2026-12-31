@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+attribute vec2 layoutUv;varying vec2 vUv;varying vec2 vLayoutUv;varying vec2 vNoiseUv;uniform float uRatio;uniform float uScale;void main(){vUv=uv;vec2 squareUv=(layoutUv-0.5)*vec2(1.,1./uRatio);vLayoutUv=squareUv+0.5;vNoiseUv=(squareUv*(1./NOISE_SCALE))+0.5;vec3 transformedPositions=position.xyz*uScale;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(transformedPositions,1.0);}

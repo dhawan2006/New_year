@@ -1,0 +1,3 @@
+precision highp float;
+#define GLSLIFY 1
+uniform sampler2D velocity;varying float vDt;varying vec2 vPx;varying vec4 vRemap;varying vec2 vSimulationUv;void main(){vec2 clampMin=vec2(vRemap.x+vPx.x,vRemap.y+vPx.y);vec2 clampMax=vec2(vRemap.z+vRemap.x-vPx.x,vRemap.w+vRemap.y-vPx.y);float x0=texture2D(velocity,clamp(vSimulationUv-vec2(vPx.x,0),clampMin,clampMax)).x;float x1=texture2D(velocity,clamp(vSimulationUv+vec2(vPx.x,0),clampMin,clampMax)).x;float y0=texture2D(velocity,clamp(vSimulationUv-vec2(0,vPx.y),clampMin,clampMax)).y;float y1=texture2D(velocity,clamp(vSimulationUv+vec2(0,vPx.y),clampMin,clampMax)).y;float divergence=(x1-x0+y1-y0)/2.;gl_FragColor=vec4(divergence/vDt);}

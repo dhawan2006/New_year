@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+uniform float uFade;uniform vec3 uColor;varying vec3 vNormal;float cremap(float value,float start1,float stop1,float start2,float stop2){float r=start2+(stop2-start2)*((value-start1)/(stop1-start1));return clamp(r,min(start2,stop2),max(start2,stop2));}void main(){float p=uFade*19.;float d=-vNormal.z;float f=pow(d,p);f*=cremap(uFade,0.9999,1.,1.,0.);gl_FragColor=vec4(uColor,f);}

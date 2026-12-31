@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+varying vec2 vUv;void main(){vUv=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.0);float scale=-mvPosition.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position*scale,1.0);}

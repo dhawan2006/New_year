@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+attribute vec2 layoutUv;varying vec2 vUv;varying vec2 vLayoutUv;void main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mvPosition;vUv=uv;vLayoutUv=layoutUv;}

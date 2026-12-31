@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+varying vec2 vUv;uniform sampler2D uTexture;uniform float uTextureAlpha;uniform float uZoomProgress;uniform vec2 uResolution;void main(){vec2 zoomedUvs=vUv;vec2 scaleCenter=vec2(0.5);zoomedUvs=(zoomedUvs-scaleCenter)*uZoomProgress+scaleCenter;vec4 render=texture2D(uTexture,zoomedUvs);vec3 color=vec3(0.15);color=mix(color,render.rgb,uTextureAlpha);gl_FragColor=vec4(color,1.);}

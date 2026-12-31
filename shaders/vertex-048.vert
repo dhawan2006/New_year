@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+varying vec2 vUv;uniform float uStretchFactor;uniform float uDragScaleProgress;uniform float uDeformationProgress;uniform float uDeformationAmount;void main(){vUv=uv;vec3 pos=position.xyz;pos.y*=uStretchFactor;pos.xy*=uDragScaleProgress;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);gl_Position.y+=pow(abs(gl_Position.x),2.0)*gl_Position.y*uDeformationAmount*uDeformationProgress;gl_Position.x+=pow(abs(gl_Position.y),2.0)*gl_Position.x*uDeformationAmount*uDeformationProgress;}

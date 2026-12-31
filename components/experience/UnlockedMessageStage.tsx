@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, type MutableRefObject } from "react";
+import { ensureGsap, ScrollTrigger } from "@/lib/motion/gsap";
+import type { ExperienceContent } from "@/lib/types";
+
+export interface UnlockedMessageStageProps {
+  copy: ExperienceContent["unlocked"];
+  reducedMotion: boolean;
+  darkTransitionRef: MutableRefObject<number>;
+  cameraZoomRef: MutableRefObject<number>;
+}
+
+// Matches AnimatedParagraph from the original site (HeroBlock.DoznkBHg.js):
+// container drifts y: 50 -> 0 (2.0s, power2.out) while lines fade autoAlpha: 0 -> 1 (1.8s, stagger 0.1s, power1.out).
+const OFFSET_CONFIG = { value: 50, duration: 2.0, ease: "power2.out" };
+const OPACITY_CONFIG = { duration: 1.8, stagger: 0.1, ease: "power1.out" };
+
+export default function UnlockedMessageStage({
+  copy,
+  reducedMotion,
+  darkTransitionRef,
+  cameraZoomRef,
+}: UnlockedMessageStageProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const indicatorRef = useRef<HTMLDivElement | null>(null);
+  const arrowLineRef = useRef<HTMLSpanElement | null>(null);
+  const messageWrapRef = useRef<HTMLDivElement | null>(null);
+  const messageRef = useRef<HTMLParagraphElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const indicator = indicatorRef.current;
+    const msgWrap = messageWrapRef.current;
+    const msg = messageRef.current;
+    if (!root || !indicator || !msgWrap || !msg) return;
+
+    const gsap = ensureGsap();
+    const lines = Array.from(msg.querySelectorAll<HTMLElement>("[data-reveal-line]"));
+    const ambientState = { idleArrow: null as gsap.core.Tween | null };
+    let revealTl: gsap.core.Timeline | null = null;
+    let isRevealed = false;
+
+    const playEnter = () => {
+      if (isRevealed) return;
+      isRevealed = true;
+      revealTl?.kill();
+      revealTl = gsap.timeline();
+      msg.style.willChange = "transform";
+      lines.forEach((line) => {
+        line.style.willChange = "opacity";
+      });
+      revealTl.fromTo(
+        msg,
+        { y: OFFSET_CONFIG.value },
+        { y: 0, duration: OFFSET_CONFIG.duration, ease: OFFSET_CONFIG.ease },
+        0,
+      );
+      revealTl.fromTo(
+        lines,
+        { autoAlpha: 0 },
+        {
+          autoAlpha: 1,
+          duration: OPACITY_CONFIG.duration,
+          stagger: OPACITY_CONFIG.stagger,
+          ease: OPACITY_CONFIG.ease,
+        },
+        0,
+      );
+    };
+
+    const resetReveal = () => {
+      isRevealed = false;
+      revealTl?.kill();
+      gsap.set(msg, { y: OFFSET_CONFIG.value });
+      gsap.set(lines, { autoAlpha: 0 });
+    };
+
+    const ctx = gsap.context(() => {
+      darkTransitionRef.current = 0;
+
+      if (reducedMotion) {
+        gsap.set(indicator, { autoAlpha: 1, y: 0 });
+        gsap.set(msg, { y: 0 });
+        gsap.set(lines, { autoAlpha: 1 });
+        cameraZoomRef.current = 1;
+        return;
+      }
+
+      // Fade in minimal scroll cue cleanly once unlocked.
+      gsap.fromTo(
+        indicator,
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: 1.1, ease: "transitionOut", delay: 0.25 },
+      );
+
+      // Gentle ambient hairline pulse on the scroll indicator.
+      if (arrowLineRef.current) {
+        ambientState.idleArrow = gsap.fromTo(
+          arrowLineRef.current,
+          { scaleY: 0.35, transformOrigin: "top center", opacity: 0.45 },
+          {
+            scaleY: 1,
+            opacity: 1,
+            duration: 1.45,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+          },
+        );
+      }
+
+      // Scroll-linked cue fade and subtle WebGL camera breath in light plaster theme.
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.65,
+        onUpdate: (self) => {
+          const p = self.progress;
+          const indicatorAlpha = 1 - Math.min(1, p / 0.18);
+          gsap.set(indicator, {
+            opacity: indicatorAlpha,
+            y: p * 40,
+          });
+          darkTransitionRef.current = 0;
+          cameraZoomRef.current = 1 + Math.sin(p * Math.PI) * 0.055;
+        },
+      });
+
+      // Start hidden before the message scrolls into view.
+      resetReveal();
+
+      // Exact original AnimatedParagraph trigger synced with Lenis via ScrollTrigger.
+      ScrollTrigger.create({
+        trigger: msgWrap,
+        start: "top 88%",
+        onEnter: playEnter,
+        onEnterBack: playEnter,
+        onLeaveBack: resetReveal,
+      });
+    }, root);
+
+    const refreshId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelAnimationFrame(refreshId);
+      revealTl?.kill();
+      ambientState.idleArrow?.kill();
+      ctx.revert();
+      darkTransitionRef.current = 0;
+      cameraZoomRef.current = 1;
+      document.body.classList.add("bg--grey");
+      document.body.classList.remove("bg--black");
+    };
+  }, [cameraZoomRef, darkTransitionRef, reducedMotion]);
+
+  return (
+    <div ref={rootRef} className={`ig-unlocked${reducedMotion ? " is-reduced" : ""}`}>
+      {/* Opening unlocked viewport with only the minimal scroll cue */}
+      <section className="ig-unlocked__opening" aria-label="Scroll to reveal">
+        <div ref={indicatorRef} className="ig-scroll-cue" style={{ opacity: reducedMotion ? 1 : 0 }}>
+          <span className="ig-scroll-cue__text">{copy.scrollIndicator}</span>
+          <span className="ig-scroll-cue__track" aria-hidden="true">
+            <span ref={arrowLineRef} className="ig-scroll-cue__line" />
+          </span>
+        </div>
+      </section>
+
+      {/* Single final destination containing only the one sentence */}
+      <section ref={messageWrapRef} className="ig-unlocked__message-stage" aria-label="Message">
+        <p ref={messageRef} className="ig-final-message" aria-label={copy.message}>
+          {copy.messageLines.map((line, idx) => (
+            <span key={idx} data-reveal-line="" className="ig-final-message__line">
+              {line}
+            </span>
+          ))}
+        </p>
+      </section>
+    </div>
+  );
+}

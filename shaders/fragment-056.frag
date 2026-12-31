@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+uniform float uProgress;uniform float uFastDetection;varying vec2 vUv;void main(){float range=step(uProgress,vUv.x);vec3 color=vec3(0.75);vec3 fastColor=vec3(0.);vec3 slowColor=vec3(1.0,0.0,1.0);vec3 render=mix(mix(fastColor,slowColor,uFastDetection),color,range);gl_FragColor=vec4(render,1.0);}

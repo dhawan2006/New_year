@@ -1,0 +1,3 @@
+precision highp float;
+#define GLSLIFY 1
+in vec3 position;in vec2 uv;uniform mat4 projectionMatrix;uniform mat4 modelViewMatrix;uniform mat4 modelMatrix;uniform vec3 cameraPosition;out vec3 vPos;out vec2 vUv;out vec3 vRayOrigin;void main(){vec3 pos=position;vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);vRayOrigin=(inverse(modelMatrix)*vec4(cameraPosition,1.0)).xyz;vUv=uv;}

@@ -1,0 +1,2 @@
+#define GLSLIFY 1
+varying vec2 vUv;varying vec3 vNormal;varying vec3 vFakeNormal;varying vec3 vViewDirection;void main(){vUv=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.0);vNormal=(modelMatrix*vec4(normal,1.)).xyz;vFakeNormal=mvPosition.xyz*vec3(1.,1./VERTICALITY,1.);vViewDirection=cameraPosition-(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*mvPosition;}

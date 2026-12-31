@@ -1,0 +1,3 @@
+precision highp float;
+#define GLSLIFY 1
+float cremap(float value,float start1,float stop1,float start2,float stop2){float r=start2+(stop2-start2)*((value-start1)/(stop1-start1));return clamp(r,min(start2,stop2),max(start2,stop2));}varying float vAttenuation;uniform sampler2D velocity;uniform sampler2D accumulation;varying vec2 vSimulationUv;void main(){vec4 velocityData=texture2D(velocity,vSimulationUv);vec2 srcDir=velocityData.xy;float srcVel=length(velocityData.xy);float intensity=velocityData.z;vec4 previousData=texture2D(accumulation,vSimulationUv);float previousVel=previousData.b*vAttenuation;vec2 previousDir=previousData.rg;float vel=max(smoothstep(srcVel,0.,0.01),previousVel);vec2 dir=srcVel>0.001 ? srcDir : previousDir;gl_FragColor=vec4(dir,vel,intensity);}

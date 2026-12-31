@@ -1,0 +1,27 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.check/
+.livery-build/
+
+# Unused legacy media & captures (keep only assets needed by the experience)
+public/*
+!public/.nojekyll
+!public/3d/
+public/3d/*
+!public/3d/decoders/
+!public/fonts/
+!public/images/
+public/images/*
+!public/images/favicon/
+!public/webgl/
+public/webgl/*
+!public/webgl/home/
+!public/webgl/global/
+public/webgl/global/*
+!public/webgl/global/noises/
+public/webgl/global/noises/*
+!public/webgl/global/noises/mask-noise.png
+!public/webgl/global/noises/rgb-attenuation-0,9.png

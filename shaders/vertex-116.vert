@@ -1,0 +1,3 @@
+float remap(float value,float start1,float stop1,float start2,float stop2){return start2+(stop2-start2)*((value-start1)/(stop1-start1));}attribute vec4 atlasRange;attribute float instance;attribute vec3 position;attribute vec2 uv;varying vec2 vSimulationUv;varying vec2 vUv;varying float vAttenuation;uniform float attenuation[INSTANCE_COUNT];precision highp float;
+#define GLSLIFY 1
+void main(){vec3 pos=position;vUv=pos.xy+0.5;pos.x=(pos.x+0.5)*atlasRange.z+atlasRange.x;pos.y=(pos.y+0.5)*atlasRange.w+atlasRange.y;vSimulationUv=pos.xy;pos.x=remap(pos.x,0.,1.,-1.,1.);pos.y=remap(pos.y,0.,1.,-1.,1.);vAttenuation=attenuation[int(instance)];gl_Position=vec4(pos,1.0);}
