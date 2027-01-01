@@ -16,6 +16,8 @@
     "errorMessage": "Not you."
   },
   "unlocked": {
+    "senderLabel": "FROM",
+    "senderName": "Laksh Dhawan",
     "scrollIndicator": "SCROLL TO DISCOVER",
     "message": "You were the most beautiful part of last year, and you will be the most beautiful part of this year as well.",
     "messageLines": [

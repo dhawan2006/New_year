@@ -16,6 +16,8 @@ export interface ExperienceContent {
     errorMessage: string;
   };
   unlocked: {
+    senderLabel: string;
+    senderName: string;
     scrollIndicator: string;
     message: string;
     messageLines: string[];

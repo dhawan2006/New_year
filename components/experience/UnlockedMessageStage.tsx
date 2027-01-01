@@ -23,6 +23,7 @@ export default function UnlockedMessageStage({
   cameraZoomRef,
 }: UnlockedMessageStageProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const senderRef = useRef<HTMLDivElement | null>(null);
   const indicatorRef = useRef<HTMLDivElement | null>(null);
   const arrowLineRef = useRef<HTMLSpanElement | null>(null);
   const messageWrapRef = useRef<HTMLDivElement | null>(null);
@@ -30,10 +31,11 @@ export default function UnlockedMessageStage({
 
   useEffect(() => {
     const root = rootRef.current;
+    const sender = senderRef.current;
     const indicator = indicatorRef.current;
     const msgWrap = messageWrapRef.current;
     const msg = messageRef.current;
-    if (!root || !indicator || !msgWrap || !msg) return;
+    if (!root || !sender || !indicator || !msgWrap || !msg) return;
 
     const gsap = ensureGsap();
     const lines = Array.from(msg.querySelectorAll<HTMLElement>("[data-reveal-line]"));
@@ -80,6 +82,7 @@ export default function UnlockedMessageStage({
       darkTransitionRef.current = 0;
 
       if (reducedMotion) {
+        gsap.set(sender, { autoAlpha: 1, y: 0 });
         gsap.set(indicator, { autoAlpha: 1, y: 0 });
         gsap.set(msg, { y: 0 });
         gsap.set(lines, { autoAlpha: 1 });
@@ -87,11 +90,24 @@ export default function UnlockedMessageStage({
         return;
       }
 
+      // Editorial entrance for the centered sender attribution as Stage 2 opens.
+      const senderItems = Array.from(sender.querySelectorAll<HTMLElement>("[data-sender-line]"));
+      gsap.fromTo(
+        sender,
+        { y: 30 },
+        { y: 0, duration: 1.8, ease: "power2.out", delay: 0.12 },
+      );
+      gsap.fromTo(
+        senderItems,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 1.5, stagger: 0.14, ease: "power1.out", delay: 0.12 },
+      );
+
       // Fade in minimal scroll cue cleanly once unlocked.
       gsap.fromTo(
         indicator,
         { autoAlpha: 0, y: 18 },
-        { autoAlpha: 1, y: 0, duration: 1.1, ease: "transitionOut", delay: 0.25 },
+        { autoAlpha: 1, y: 0, duration: 1.1, ease: "transitionOut", delay: 0.4 },
       );
 
       // Gentle ambient hairline pulse on the scroll indicator.
@@ -110,7 +126,7 @@ export default function UnlockedMessageStage({
         );
       }
 
-      // Scroll-linked cue fade and subtle WebGL camera breath in light plaster theme.
+      // Scroll-linked sender drift, cue fade, and subtle WebGL camera breath in light plaster theme.
       ScrollTrigger.create({
         trigger: root,
         start: "top top",
@@ -118,7 +134,12 @@ export default function UnlockedMessageStage({
         scrub: 0.65,
         onUpdate: (self) => {
           const p = self.progress;
+          const senderAlpha = 1 - Math.min(1, p / 0.26);
           const indicatorAlpha = 1 - Math.min(1, p / 0.18);
+          gsap.set(sender, {
+            opacity: senderAlpha,
+            y: p * -90,
+          });
           gsap.set(indicator, {
             opacity: indicatorAlpha,
             y: p * 40,
@@ -159,8 +180,25 @@ export default function UnlockedMessageStage({
 
   return (
     <div ref={rootRef} className={`ig-unlocked${reducedMotion ? " is-reduced" : ""}`}>
-      {/* Opening unlocked viewport with only the minimal scroll cue */}
+      {/* Opening unlocked viewport with centered sender attribution and scroll cue */}
       <section className="ig-unlocked__opening" aria-label="Scroll to reveal">
+        <div ref={senderRef} className="ig-unlocked__sender">
+          <span
+            data-sender-line=""
+            className="ig-unlocked__sender-label"
+            style={{ opacity: reducedMotion ? 1 : 0 }}
+          >
+            {copy.senderLabel}
+          </span>
+          <p
+            data-sender-line=""
+            className="ig-unlocked__sender-name"
+            style={{ opacity: reducedMotion ? 1 : 0 }}
+          >
+            {copy.senderName}
+          </p>
+        </div>
+
         <div ref={indicatorRef} className="ig-scroll-cue" style={{ opacity: reducedMotion ? 1 : 0 }}>
           <span className="ig-scroll-cue__text">{copy.scrollIndicator}</span>
           <span className="ig-scroll-cue__track" aria-hidden="true">
