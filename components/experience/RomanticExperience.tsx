@@ -56,7 +56,8 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
   }, []);
 
   const handleUnlocked = useCallback(() => {
-    // Gently bloom the WebGL sculpted plaster birds as Stage 2 opens.
+    // Gently bloom the WebGL sculpted plaster birds as Stage 2 opens and ensure ink mask clears.
+    inkMaskRef.current = 0;
     cameraZoomRef.current = 1.0;
     setBloomSignal((n) => n + 1);
     setUnlocked(true);
@@ -77,14 +78,15 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
         onReady={handleCanvasReady}
       />
 
-      <DhawanBadge onHoverChange={handleDhawanHover} />
-
       {!unlocked ? (
-        <PrivateEntryStage
-          copy={content.entry}
-          reducedMotion={reducedMotion}
-          onUnlocked={handleUnlocked}
-        />
+        <>
+          <DhawanBadge onHoverChange={handleDhawanHover} />
+          <PrivateEntryStage
+            copy={content.entry}
+            reducedMotion={reducedMotion}
+            onUnlocked={handleUnlocked}
+          />
+        </>
       ) : (
         <UnlockedMessageStage
           copy={content.unlocked}
