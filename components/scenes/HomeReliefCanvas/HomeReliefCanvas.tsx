@@ -9,6 +9,7 @@ export interface HomeReliefCanvasProps {
   inkMaskRef?: MutableRefObject<number>;
   bloomSignal: number;
   reducedMotion?: boolean;
+  onProgress?: (progress: number) => void;
   onReady?: () => void;
 }
 
@@ -18,6 +19,7 @@ export default function HomeReliefCanvas({
   inkMaskRef,
   bloomSignal,
   reducedMotion = false,
+  onProgress,
   onReady,
 }: HomeReliefCanvasProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -36,6 +38,8 @@ export default function HomeReliefCanvas({
   });
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
 
@@ -62,6 +66,7 @@ export default function HomeReliefCanvas({
     try {
       controller = createHomeReliefScene(canvas, {
         isMobile: window.innerWidth < 768,
+        onProgress: (p) => onProgressRef.current?.(p),
         onReady: () => onReadyRef.current?.(),
         onError: () => onReadyRef.current?.(),
       });

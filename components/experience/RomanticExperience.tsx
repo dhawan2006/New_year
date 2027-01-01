@@ -6,12 +6,15 @@ import { useScrollLock } from "@/lib/hooks/useScrollLock";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import HomeReliefCanvas from "@/components/scenes/HomeReliefCanvas";
 import DhawanBadge from "./DhawanBadge";
+import IntroLoader from "./IntroLoader";
 import PrivateEntryStage from "./PrivateEntryStage";
 import UnlockedMessageStage from "./UnlockedMessageStage";
 import type { ExperienceContent, UnlockedContent } from "@/lib/types";
 
 export default function RomanticExperience({ content }: { content: ExperienceContent }) {
   const reducedMotion = useReducedMotion();
+  const [sceneReady, setSceneReady] = useState(false);
+  const [loaderDone, setLoaderDone] = useState(false);
   const [unlockedContent, setUnlockedContent] = useState<UnlockedContent | null>(null);
   const [bloomSignal, setBloomSignal] = useState(0);
   const unlocked = unlockedContent !== null;
@@ -19,6 +22,7 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
   const darkTransitionRef = useRef(0);
   const cameraZoomRef = useRef(1.04);
   const inkMaskRef = useRef(0);
+  const loadProgressRef = useRef(0);
 
   // Strictly lock scrolling until verification succeeds.
   useScrollLock(!unlocked);
@@ -52,8 +56,18 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
     };
   }, [unlocked]);
 
+  const handleLoadProgress = useCallback((p: number) => {
+    if (p > loadProgressRef.current) loadProgressRef.current = p;
+  }, []);
+
   const handleCanvasReady = useCallback(() => {
+    loadProgressRef.current = 1;
+    setSceneReady(true);
     cameraZoomRef.current = 1.0;
+  }, []);
+
+  const handleLoaderDone = useCallback(() => {
+    setLoaderDone(true);
   }, []);
 
   const handleUnlocked = useCallback((decrypted: UnlockedContent) => {
@@ -76,10 +90,20 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
         inkMaskRef={inkMaskRef}
         bloomSignal={bloomSignal}
         reducedMotion={reducedMotion}
+        onProgress={handleLoadProgress}
         onReady={handleCanvasReady}
       />
 
-      {!unlockedContent ? (
+      {!loaderDone && (
+        <IntroLoader
+          progressRef={loadProgressRef}
+          sceneReady={sceneReady}
+          reducedMotion={reducedMotion}
+          onDone={handleLoaderDone}
+        />
+      )}
+
+      {loaderDone && !unlockedContent ? (
         <>
           <DhawanBadge onHoverChange={handleDhawanHover} />
           <PrivateEntryStage
@@ -88,14 +112,14 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
             onUnlocked={handleUnlocked}
           />
         </>
-      ) : (
+      ) : unlockedContent ? (
         <UnlockedMessageStage
           copy={unlockedContent}
           reducedMotion={reducedMotion}
           darkTransitionRef={darkTransitionRef}
           cameraZoomRef={cameraZoomRef}
         />
-      )}
+      ) : null}
     </main>
   );
 }
