@@ -29,9 +29,9 @@ export default function DhawanBadge({ onHoverChange }: DhawanBadgeProps) {
           onMouseLeave={handleLeave}
           onFocus={handleEnter}
           onBlur={handleLeave}
-          aria-label="dhawan"
+          aria-label="Dhawan"
         >
-          <span className="ig-dhawan-btn__label">dhawan</span>
+          <span className="ig-dhawan-btn__label">Dhawan</span>
         </button>
       </nav>
     </header>
