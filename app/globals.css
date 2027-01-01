@@ -6112,7 +6112,39 @@ body {
   padding-bottom: 0.08em;
 }
 
-.ig-unlocked.is-reduced .ig-final-message {
+.ig-unlocked__wish-stage {
+  position: relative;
+  width: 100%;
+  min-height: 108svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(64px, 10vh, 140px) clamp(24px, 7vw, 108px);
+  box-sizing: border-box;
+  background: radial-gradient(
+    ellipse 62% 48% at 50% 50%,
+    rgba(232, 232, 232, 0.56) 0%,
+    rgba(232, 232, 232, 0.22) 60%,
+    rgba(232, 232, 232, 0) 100%
+  );
+}
+
+.ig-final-wish {
+  margin: 0;
+  max-width: min(92vw, 1080px);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.35vw, 3.45rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-wrap: balance;
+  will-change: transform;
+}
+
+.ig-unlocked.is-reduced .ig-final-message,
+.ig-unlocked.is-reduced .ig-final-wish {
   color: var(--color-ink);
   text-shadow: none;
 }
@@ -6197,6 +6229,12 @@ body {
     max-width: 24ch;
     font-size: clamp(1.65rem, 6.8vw, 2.35rem);
     line-height: 1.24;
+  }
+
+  .ig-final-wish {
+    max-width: 24ch;
+    font-size: clamp(1.45rem, 5.8vw, 2.05rem);
+    line-height: 1.28;
   }
 }
 

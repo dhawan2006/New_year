@@ -28,6 +28,8 @@ export default function UnlockedMessageStage({
   const arrowLineRef = useRef<HTMLSpanElement | null>(null);
   const messageWrapRef = useRef<HTMLDivElement | null>(null);
   const messageRef = useRef<HTMLParagraphElement | null>(null);
+  const wishWrapRef = useRef<HTMLDivElement | null>(null);
+  const wishRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -35,57 +37,81 @@ export default function UnlockedMessageStage({
     const indicator = indicatorRef.current;
     const msgWrap = messageWrapRef.current;
     const msg = messageRef.current;
-    if (!root || !sender || !indicator || !msgWrap || !msg) return;
+    const wishWrap = wishWrapRef.current;
+    const wish = wishRef.current;
+    if (!root || !sender || !indicator || !msgWrap || !msg || !wishWrap || !wish) return;
 
     const gsap = ensureGsap();
-    const lines = Array.from(msg.querySelectorAll<HTMLElement>("[data-reveal-line]"));
     const ambientState = { idleArrow: null as gsap.core.Tween | null };
-    let revealTl: gsap.core.Timeline | null = null;
-    let isRevealed = false;
+    const timelines: gsap.core.Timeline[] = [];
 
-    const playEnter = () => {
-      if (isRevealed) return;
-      isRevealed = true;
-      revealTl?.kill();
-      revealTl = gsap.timeline();
-      msg.style.willChange = "transform";
-      lines.forEach((line) => {
-        line.style.willChange = "opacity";
+    const setupParagraphReveal = (triggerEl: HTMLElement, textEl: HTMLElement) => {
+      const lines = Array.from(textEl.querySelectorAll<HTMLElement>("[data-reveal-line]"));
+      let activeTl: gsap.core.Timeline | null = null;
+      let isRevealed = false;
+
+      if (reducedMotion) {
+        gsap.set(textEl, { y: 0 });
+        gsap.set(lines, { autoAlpha: 1 });
+        return;
+      }
+
+      const playEnter = () => {
+        if (isRevealed) return;
+        isRevealed = true;
+        activeTl?.kill();
+        activeTl = gsap.timeline();
+        timelines.push(activeTl);
+        textEl.style.willChange = "transform";
+        lines.forEach((line) => {
+          line.style.willChange = "opacity";
+        });
+        activeTl.fromTo(
+          textEl,
+          { y: OFFSET_CONFIG.value },
+          { y: 0, duration: OFFSET_CONFIG.duration, ease: OFFSET_CONFIG.ease },
+          0,
+        );
+        activeTl.fromTo(
+          lines,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: OPACITY_CONFIG.duration,
+            stagger: OPACITY_CONFIG.stagger,
+            ease: OPACITY_CONFIG.ease,
+          },
+          0,
+        );
+      };
+
+      const resetReveal = () => {
+        isRevealed = false;
+        activeTl?.kill();
+        gsap.set(textEl, { y: OFFSET_CONFIG.value });
+        gsap.set(lines, { autoAlpha: 0 });
+      };
+
+      resetReveal();
+
+      ScrollTrigger.create({
+        trigger: triggerEl,
+        start: "top 86%",
+        onEnter: playEnter,
+        onEnterBack: playEnter,
+        onLeaveBack: resetReveal,
       });
-      revealTl.fromTo(
-        msg,
-        { y: OFFSET_CONFIG.value },
-        { y: 0, duration: OFFSET_CONFIG.duration, ease: OFFSET_CONFIG.ease },
-        0,
-      );
-      revealTl.fromTo(
-        lines,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          duration: OPACITY_CONFIG.duration,
-          stagger: OPACITY_CONFIG.stagger,
-          ease: OPACITY_CONFIG.ease,
-        },
-        0,
-      );
-    };
-
-    const resetReveal = () => {
-      isRevealed = false;
-      revealTl?.kill();
-      gsap.set(msg, { y: OFFSET_CONFIG.value });
-      gsap.set(lines, { autoAlpha: 0 });
     };
 
     const ctx = gsap.context(() => {
       darkTransitionRef.current = 0;
 
+      setupParagraphReveal(msgWrap, msg);
+      setupParagraphReveal(wishWrap, wish);
+
       if (reducedMotion) {
         gsap.set(sender, { autoAlpha: 1, y: 0 });
         gsap.set(indicator, { autoAlpha: 1, y: 0 });
-        gsap.set(msg, { y: 0 });
-        gsap.set(lines, { autoAlpha: 1 });
         cameraZoomRef.current = 1;
         return;
       }
@@ -134,11 +160,11 @@ export default function UnlockedMessageStage({
         scrub: 0.65,
         onUpdate: (self) => {
           const p = self.progress;
-          const senderAlpha = 1 - Math.min(1, p / 0.26);
-          const indicatorAlpha = 1 - Math.min(1, p / 0.18);
+          const senderAlpha = 1 - Math.min(1, p / 0.16);
+          const indicatorAlpha = 1 - Math.min(1, p / 0.12);
           gsap.set(sender, {
             opacity: senderAlpha,
-            y: p * -90,
+            y: p * -110,
           });
           gsap.set(indicator, {
             opacity: indicatorAlpha,
@@ -148,18 +174,6 @@ export default function UnlockedMessageStage({
           cameraZoomRef.current = 1 + Math.sin(p * Math.PI) * 0.055;
         },
       });
-
-      // Start hidden before the message scrolls into view.
-      resetReveal();
-
-      // Exact original AnimatedParagraph trigger synced with Lenis via ScrollTrigger.
-      ScrollTrigger.create({
-        trigger: msgWrap,
-        start: "top 88%",
-        onEnter: playEnter,
-        onEnterBack: playEnter,
-        onLeaveBack: resetReveal,
-      });
     }, root);
 
     const refreshId = requestAnimationFrame(() => {
@@ -168,7 +182,7 @@ export default function UnlockedMessageStage({
 
     return () => {
       cancelAnimationFrame(refreshId);
-      revealTl?.kill();
+      timelines.forEach((tl) => tl.kill());
       ambientState.idleArrow?.kill();
       ctx.revert();
       darkTransitionRef.current = 0;
@@ -207,10 +221,21 @@ export default function UnlockedMessageStage({
         </div>
       </section>
 
-      {/* Single final destination containing only the one sentence */}
+      {/* Main romantic sentence */}
       <section ref={messageWrapRef} className="ig-unlocked__message-stage" aria-label="Message">
         <p ref={messageRef} className="ig-final-message" aria-label={copy.message}>
           {copy.messageLines.map((line, idx) => (
+            <span key={idx} data-reveal-line="" className="ig-final-message__line">
+              {line}
+            </span>
+          ))}
+        </p>
+      </section>
+
+      {/* Closing New Year wish */}
+      <section ref={wishWrapRef} className="ig-unlocked__wish-stage" aria-label="New Year wish">
+        <p ref={wishRef} className="ig-final-wish" aria-label={copy.wish}>
+          {copy.wishLines.map((line, idx) => (
             <span key={idx} data-reveal-line="" className="ig-final-message__line">
               {line}
             </span>

@@ -21,6 +21,8 @@ export interface ExperienceContent {
     scrollIndicator: string;
     message: string;
     messageLines: string[];
+    wish: string;
+    wishLines: string[];
   };
 }
 
