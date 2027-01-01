@@ -275,6 +275,7 @@ export default function UnlockedMessageStage({
             <p data-closing-line="" className="ig-closing-final">
               {copy.finalLine}
             </p>
+            <span data-closing-line="" className="ig-closing-notes__rule ig-closing-notes__rule--soft" aria-hidden="true" />
             <p data-closing-line="" className="ig-closing-reply">
               {copy.replyNote}
             </p>
