@@ -5,6 +5,7 @@ import { acquireLenis, releaseLenis } from "@/lib/motion/smooth-scroll";
 import { useScrollLock } from "@/lib/hooks/useScrollLock";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import HomeReliefCanvas from "@/components/scenes/HomeReliefCanvas";
+import DhawanBadge from "./DhawanBadge";
 import PrivateEntryStage from "./PrivateEntryStage";
 import UnlockedMessageStage from "./UnlockedMessageStage";
 import type { ExperienceContent } from "@/lib/types";
@@ -69,6 +70,8 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
         reducedMotion={reducedMotion}
         onReady={handleCanvasReady}
       />
+
+      <DhawanBadge reducedMotion={reducedMotion} />
 
       {!unlocked ? (
         <PrivateEntryStage

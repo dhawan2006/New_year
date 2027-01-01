@@ -13,6 +13,11 @@ public/*
 public/3d/*
 !public/3d/decoders/
 !public/fonts/
+!public/lotties/
+public/lotties/*
+!public/lotties/menu/
+public/lotties/menu/*
+!public/lotties/menu/home/
 !public/images/
 public/images/*
 !public/images/favicon/
