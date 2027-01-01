@@ -8,6 +8,7 @@ import reliefVert from "@/shaders/home-relief/relief.vert";
 import reliefFrag from "@/shaders/home-relief/relief.frag";
 import loaderLineVert from "@/shaders/home-relief/loader-line.vert";
 import loaderLineFrag from "@/shaders/home-relief/loader-line.frag";
+import inkMaskFrag from "@/shaders/home-relief/ink-mask.frag";
 import { withBasePath } from "@/lib/paths";
 
 export interface HomeReliefOptions {
@@ -25,6 +26,7 @@ export interface HomeReliefState {
   darkTransition: number;
   opacity: number;
   cameraZoom: number;
+  inkMask?: number;
   loadProgress: number;
   fadeProgress: number;
   loaderLineRect?: { x: number; y: number; width: number } | null;
@@ -203,6 +205,27 @@ export function createHomeReliefScene(
   });
   const loaderMesh = new THREE.Mesh(loaderGeo, loaderMat);
   loaderScene.add(loaderMesh);
+
+  // Smoky ink-bloom overlay scene (exact original Menu hover mask from immersive-g.com)
+  const inkScene = new THREE.Scene();
+  const inkMat = new THREE.ShaderMaterial({
+    vertexShader: fullscreenVert,
+    fragmentShader: inkMaskFrag,
+    uniforms: {
+      uTime,
+      uResolution,
+      tMaskNoise,
+      uMaskTransition: { value: 0 },
+      uNoiseScale: { value: 0.63 },
+      uNoiseOffset: { value: new THREE.Vector2(-2.3, 0) },
+    },
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const inkMesh = new THREE.Mesh(fullscreenGeo, inkMat);
+  inkMesh.frustumCulled = false;
+  inkScene.add(inkMesh);
 
   const reliefSections: THREE.Mesh[] = [];
   const loadedTextures: THREE.Texture[] = [];
@@ -476,6 +499,16 @@ export function createHomeReliefScene(
       renderer.autoClear = prevAuto;
     }
 
+    // Smoky ink-bloom pass when hovering "dhawan"
+    const inkTransition = state.inkMask ?? 0;
+    if (inkTransition > 0.005) {
+      inkMat.uniforms.uMaskTransition.value = inkTransition;
+      const prevAuto = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.render(inkScene, flowCamera);
+      renderer.autoClear = prevAuto;
+    }
+
     if (!ready) {
       // Keep clearing smoothly even before GLB finishes
       return;
@@ -509,6 +542,7 @@ export function createHomeReliefScene(
     flowMat.dispose();
     bgMat.dispose();
     loaderMat.dispose();
+    inkMat.dispose();
     fallbackTex.dispose();
     loadedTextures.forEach((t) => t.dispose());
     loadedMaterials.forEach((m) => m.dispose());

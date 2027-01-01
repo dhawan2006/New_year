@@ -17,6 +17,7 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
 
   const darkTransitionRef = useRef(0);
   const cameraZoomRef = useRef(1.04);
+  const inkMaskRef = useRef(0);
 
   // Strictly lock scrolling until verification succeeds.
   useScrollLock(!unlocked);
@@ -61,17 +62,22 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
     setUnlocked(true);
   }, []);
 
+  const handleDhawanHover = useCallback((hovering: boolean) => {
+    inkMaskRef.current = hovering ? 0.86 : 0;
+  }, []);
+
   return (
     <main className={`ig-experience${unlocked ? " is-unlocked" : " is-locked"}`}>
       <HomeReliefCanvas
         darkTransitionRef={darkTransitionRef}
         cameraZoomRef={cameraZoomRef}
+        inkMaskRef={inkMaskRef}
         bloomSignal={bloomSignal}
         reducedMotion={reducedMotion}
         onReady={handleCanvasReady}
       />
 
-      <DhawanBadge reducedMotion={reducedMotion} />
+      <DhawanBadge onHoverChange={handleDhawanHover} />
 
       {!unlocked ? (
         <PrivateEntryStage

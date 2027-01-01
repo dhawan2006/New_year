@@ -6,6 +6,7 @@ import { createHomeReliefScene, type HomeReliefController } from "@/lib/scenes/h
 export interface HomeReliefCanvasProps {
   darkTransitionRef: MutableRefObject<number>;
   cameraZoomRef: MutableRefObject<number>;
+  inkMaskRef?: MutableRefObject<number>;
   bloomSignal: number;
   reducedMotion?: boolean;
   onReady?: () => void;
@@ -14,6 +15,7 @@ export interface HomeReliefCanvasProps {
 export default function HomeReliefCanvas({
   darkTransitionRef,
   cameraZoomRef,
+  inkMaskRef,
   bloomSignal,
   reducedMotion = false,
   onReady,
@@ -28,6 +30,7 @@ export default function HomeReliefCanvas({
     darkTransition: 0,
     opacity: 1,
     cameraZoom: 1,
+    inkMask: 0,
     loadProgress: 1,
     fadeProgress: 1,
   });
@@ -108,8 +111,11 @@ export default function HomeReliefCanvas({
 
       const s = stateRef.current;
       const damp = reducedRef.current ? 1 : Math.min(1, dt * 4.5);
+      const inkTarget = inkMaskRef?.current ?? 0;
+      const inkDamp = reducedRef.current ? 1 : Math.min(1, dt * (inkTarget > s.inkMask ? 3.2 : 2.6));
       s.darkTransition += (darkTransitionRef.current - s.darkTransition) * damp;
       s.cameraZoom += (cameraZoomRef.current - s.cameraZoom) * damp;
+      s.inkMask += (inkTarget - s.inkMask) * inkDamp;
 
       controller.update(s, reducedRef.current ? 0.001 : dt);
     };
@@ -125,7 +131,7 @@ export default function HomeReliefCanvas({
       controllerRef.current = null;
       if (canvas.parentNode === wrap) wrap.removeChild(canvas);
     };
-  }, [cameraZoomRef, darkTransitionRef]);
+  }, [cameraZoomRef, darkTransitionRef, inkMaskRef]);
 
   return (
     <div
