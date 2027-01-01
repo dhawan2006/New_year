@@ -6191,6 +6191,17 @@ body {
   text-wrap: balance;
 }
 
+.ig-closing-reply {
+  margin: clamp(6px, 1vh, 12px) 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(0.78rem, 0.96vw, 0.9rem);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: rgba(3, 3, 3, 0.56);
+  text-wrap: balance;
+}
+
 .ig-unlocked.is-reduced .ig-final-message,
 .ig-unlocked.is-reduced .ig-final-wish {
   color: var(--color-ink);
@@ -6295,6 +6306,10 @@ body {
 
   .ig-closing-final {
     font-size: 1.02rem;
+  }
+
+  .ig-closing-reply {
+    font-size: 0.8rem;
   }
 }
 

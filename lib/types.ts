@@ -8,6 +8,7 @@ export interface UnlockedContent {
   wishLines: string[];
   closingNote: string;
   finalLine: string;
+  replyNote: string;
 }
 
 export interface ExperienceContent {

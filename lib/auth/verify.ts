@@ -104,7 +104,8 @@ function isUnlockedContent(value: unknown): value is UnlockedContent {
     typeof v.wish === "string" &&
     Array.isArray(v.wishLines) &&
     typeof v.closingNote === "string" &&
-    typeof v.finalLine === "string"
+    typeof v.finalLine === "string" &&
+    typeof v.replyNote === "string"
   );
 }
 
