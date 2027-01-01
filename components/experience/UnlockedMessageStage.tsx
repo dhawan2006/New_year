@@ -45,14 +45,21 @@ export default function UnlockedMessageStage({
     const ambientState = { idleArrow: null as gsap.core.Tween | null };
     const timelines: gsap.core.Timeline[] = [];
 
-    const setupParagraphReveal = (triggerEl: HTMLElement, textEl: HTMLElement) => {
+    const setupParagraphReveal = (
+      triggerEl: HTMLElement,
+      textEl: HTMLElement,
+      extraSelector?: string,
+    ) => {
       const lines = Array.from(textEl.querySelectorAll<HTMLElement>("[data-reveal-line]"));
+      const extras = extraSelector
+        ? Array.from(triggerEl.querySelectorAll<HTMLElement>(extraSelector))
+        : [];
       let activeTl: gsap.core.Timeline | null = null;
       let isRevealed = false;
 
       if (reducedMotion) {
-        gsap.set(textEl, { y: 0 });
-        gsap.set(lines, { autoAlpha: 1 });
+        gsap.set([textEl, ...extras], { y: 0 });
+        gsap.set([...lines, ...extras], { autoAlpha: 1 });
         return;
       }
 
@@ -83,6 +90,20 @@ export default function UnlockedMessageStage({
           },
           0,
         );
+        if (extras.length > 0) {
+          activeTl.fromTo(
+            extras,
+            { autoAlpha: 0, y: 24 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 1.5,
+              stagger: 0.28,
+              ease: "power2.out",
+            },
+            0.45,
+          );
+        }
       };
 
       const resetReveal = () => {
@@ -90,6 +111,9 @@ export default function UnlockedMessageStage({
         activeTl?.kill();
         gsap.set(textEl, { y: OFFSET_CONFIG.value });
         gsap.set(lines, { autoAlpha: 0 });
+        if (extras.length > 0) {
+          gsap.set(extras, { autoAlpha: 0, y: 24 });
+        }
       };
 
       resetReveal();
@@ -107,7 +131,7 @@ export default function UnlockedMessageStage({
       darkTransitionRef.current = 0;
 
       setupParagraphReveal(msgWrap, msg);
-      setupParagraphReveal(wishWrap, wish);
+      setupParagraphReveal(wishWrap, wish, "[data-closing-line]");
 
       if (reducedMotion) {
         gsap.set(sender, { autoAlpha: 1, y: 0 });
@@ -232,15 +256,27 @@ export default function UnlockedMessageStage({
         </p>
       </section>
 
-      {/* Closing New Year wish */}
+      {/* Closing New Year wish & quiet personal note */}
       <section ref={wishWrapRef} className="ig-unlocked__wish-stage" aria-label="New Year wish">
-        <p ref={wishRef} className="ig-final-wish" aria-label={copy.wish}>
-          {copy.wishLines.map((line, idx) => (
-            <span key={idx} data-reveal-line="" className="ig-final-message__line">
-              {line}
-            </span>
-          ))}
-        </p>
+        <div className="ig-unlocked__wish-inner">
+          <p ref={wishRef} className="ig-final-wish" aria-label={copy.wish}>
+            {copy.wishLines.map((line, idx) => (
+              <span key={idx} data-reveal-line="" className="ig-final-message__line">
+                {line}
+              </span>
+            ))}
+          </p>
+
+          <div className="ig-closing-notes">
+            <span data-closing-line="" className="ig-closing-notes__rule" aria-hidden="true" />
+            <p data-closing-line="" className="ig-closing-note">
+              {copy.closingNote}
+            </p>
+            <p data-closing-line="" className="ig-closing-final">
+              {copy.finalLine}
+            </p>
+          </div>
+        </div>
       </section>
     </div>
   );

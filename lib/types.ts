@@ -23,6 +23,8 @@ export interface ExperienceContent {
     messageLines: string[];
     wish: string;
     wishLines: string[];
+    closingNote: string;
+    finalLine: string;
   };
 }
 

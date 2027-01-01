@@ -6129,6 +6129,14 @@ body {
   );
 }
 
+.ig-unlocked__wish-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: min(92vw, 1080px);
+}
+
 .ig-final-wish {
   margin: 0;
   max-width: min(92vw, 1080px);
@@ -6141,6 +6149,46 @@ body {
   color: var(--color-ink);
   text-wrap: balance;
   will-change: transform;
+}
+
+.ig-closing-notes {
+  margin-top: clamp(32px, 5vh, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 2.2vh, 24px);
+  max-width: 54ch;
+}
+
+.ig-closing-notes__rule {
+  display: block;
+  width: 36px;
+  height: 1px;
+  background: rgba(3, 3, 3, 0.24);
+  margin-bottom: clamp(4px, 0.8vh, 10px);
+}
+
+.ig-closing-note {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.15vw, 1.06rem);
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  color: rgba(3, 3, 3, 0.72);
+  text-wrap: balance;
+}
+
+.ig-closing-final {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1rem, 1.38vw, 1.28rem);
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+  color: rgba(3, 3, 3, 0.86);
+  text-wrap: balance;
 }
 
 .ig-unlocked.is-reduced .ig-final-message,
@@ -6235,6 +6283,18 @@ body {
     max-width: 24ch;
     font-size: clamp(1.45rem, 5.8vw, 2.05rem);
     line-height: 1.28;
+  }
+
+  .ig-closing-notes {
+    max-width: 34ch;
+  }
+
+  .ig-closing-note {
+    font-size: 0.9rem;
+  }
+
+  .ig-closing-final {
+    font-size: 1.02rem;
   }
 }
 
