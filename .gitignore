@@ -13,6 +13,7 @@ public/*
 public/3d/*
 !public/3d/decoders/
 !public/fonts/
+!public/videos/
 !public/lotties/
 public/lotties/*
 !public/lotties/menu/

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { ensureGsap, ScrollTrigger } from "@/lib/motion/gsap";
+import { withBasePath } from "@/lib/paths";
 import type { UnlockedContent } from "@/lib/types";
+import VideoHoverFrame from "./VideoHoverFrame";
 
 export interface UnlockedMessageStageProps {
   copy: UnlockedContent;
@@ -28,6 +30,9 @@ export default function UnlockedMessageStage({
   const arrowLineRef = useRef<HTMLSpanElement | null>(null);
   const messageWrapRef = useRef<HTMLDivElement | null>(null);
   const messageRef = useRef<HTMLParagraphElement | null>(null);
+  const videoStageRef = useRef<HTMLElement | null>(null);
+  const videoFrameRef = useRef<HTMLButtonElement | null>(null);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
   const wishWrapRef = useRef<HTMLDivElement | null>(null);
   const wishRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -37,6 +42,9 @@ export default function UnlockedMessageStage({
     const indicator = indicatorRef.current;
     const msgWrap = messageWrapRef.current;
     const msg = messageRef.current;
+    const videoStage = videoStageRef.current;
+    const videoFrame = videoFrameRef.current;
+    const videoEl = videoElRef.current;
     const wishWrap = wishWrapRef.current;
     const wish = wishRef.current;
     if (!root || !sender || !indicator || !msgWrap || !msg || !wishWrap || !wish) return;
@@ -132,6 +140,84 @@ export default function UnlockedMessageStage({
 
       setupParagraphReveal(msgWrap, msg);
       setupParagraphReveal(wishWrap, wish, "[data-closing-line]");
+
+      // Cinematic clip-path + gentle parallax reveal for video1.mp4 (Immersive Garden style).
+      if (videoStage && videoFrame && videoEl) {
+        if (reducedMotion) {
+          gsap.set(videoFrame, {
+            autoAlpha: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
+          });
+          gsap.set(videoEl, { scale: 1 });
+        } else {
+          let videoTl: gsap.core.Timeline | null = null;
+          let videoRevealed = false;
+
+          const playVideoEnter = () => {
+            if (videoRevealed) return;
+            videoRevealed = true;
+            videoTl?.kill();
+            videoTl = gsap.timeline();
+            timelines.push(videoTl);
+            videoTl.fromTo(
+              videoFrame,
+              {
+                autoAlpha: 0,
+                clipPath: "inset(8% 0% 8% 0%)",
+              },
+              {
+                autoAlpha: 1,
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 1.35,
+                ease: "power3.out",
+              },
+              0,
+            );
+            videoTl.fromTo(
+              videoEl,
+              { scale: 1.07 },
+              { scale: 1, duration: 1.6, ease: "power3.out" },
+              0,
+            );
+          };
+
+          const resetVideoReveal = () => {
+            videoRevealed = false;
+            videoTl?.kill();
+            gsap.set(videoFrame, {
+              autoAlpha: 0,
+              clipPath: "inset(8% 0% 8% 0%)",
+            });
+            gsap.set(videoEl, { scale: 1.07 });
+          };
+
+          resetVideoReveal();
+
+          ScrollTrigger.create({
+            trigger: videoStage,
+            start: "top 82%",
+            onEnter: playVideoEnter,
+            onEnterBack: playVideoEnter,
+            onLeaveBack: resetVideoReveal,
+          });
+
+          gsap.fromTo(
+            videoFrame,
+            { y: 38 },
+            {
+              y: -38,
+              ease: "none",
+              scrollTrigger: {
+                trigger: videoStage,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.7,
+              },
+            },
+          );
+        }
+      }
 
       if (reducedMotion) {
         gsap.set(sender, { autoAlpha: 1, y: 0 });
@@ -254,6 +340,18 @@ export default function UnlockedMessageStage({
             </span>
           ))}
         </p>
+      </section>
+
+      {/* Featured video block with original Immersive Garden WebGL fluid-ripple hover */}
+      <section ref={videoStageRef} className="ig-unlocked__video-stage" aria-label="Video">
+        <VideoHoverFrame
+          src={withBasePath("/videos/video1.mp4")}
+          width={720}
+          height={720}
+          reducedMotion={reducedMotion}
+          frameRef={videoFrameRef}
+          videoRef={videoElRef}
+        />
       </section>
 
       {/* Closing New Year wish & quiet personal note */}

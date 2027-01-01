@@ -7245,6 +7245,105 @@ body {
   padding-bottom: 0.08em;
 }
 
+.ig-unlocked__video-stage {
+  position: relative;
+  width: 100%;
+  min-height: 92svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(48px, 8vh, 110px) clamp(20px, 6vw, 80px);
+  box-sizing: border-box;
+}
+
+.ig-video-frame {
+  position: relative;
+  display: block;
+  width: min(86vw, 560px, 68svh);
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  background: #111;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 28px 80px rgba(3, 3, 3, 0.14);
+  will-change: transform, opacity, clip-path;
+}
+
+.ig-video-frame.is-over {
+  cursor: none;
+}
+
+.ig-video-frame:focus-visible {
+  outline: 1px solid rgba(3, 3, 3, 0.55);
+  outline-offset: 6px;
+}
+
+.ig-video-frame__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.ig-video-frame__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ig-video-frame__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -0.5em 0 0 12px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s ease;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+
+.ig-video-frame__cursor.is-visible {
+  opacity: 1;
+}
+
+.ig-video-frame__cursor span {
+  display: inline-block;
+  will-change: opacity;
+}
+
+.ig-video-frame__sound {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  opacity: 0.78;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ig-video-frame:hover .ig-video-frame__sound {
+  opacity: 1;
+}
+
 .ig-unlocked__wish-stage {
   position: relative;
   width: 100%;
@@ -7516,6 +7615,14 @@ body {
     max-width: 24ch;
     font-size: clamp(1.65rem, 6.8vw, 2.35rem);
     line-height: 1.24;
+  }
+
+  .ig-unlocked__video-stage {
+    min-height: 76svh;
+  }
+
+  .ig-video-frame {
+    width: min(88vw, 360px);
   }
 
   .ig-final-wish {
