@@ -1,3 +1,15 @@
+export interface UnlockedContent {
+  senderLabel: string;
+  senderName: string;
+  scrollIndicator: string;
+  message: string;
+  messageLines: string[];
+  wish: string;
+  wishLines: string[];
+  closingNote: string;
+  finalLine: string;
+}
+
 export interface ExperienceContent {
   meta: {
     title: string;
@@ -14,17 +26,6 @@ export interface ExperienceContent {
     verifyingLabel: string;
     unlockedLabel: string;
     errorMessage: string;
-  };
-  unlocked: {
-    senderLabel: string;
-    senderName: string;
-    scrollIndicator: string;
-    message: string;
-    messageLines: string[];
-    wish: string;
-    wishLines: string[];
-    closingNote: string;
-    finalLine: string;
   };
 }
 

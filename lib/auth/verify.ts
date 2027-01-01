@@ -1,21 +1,27 @@
 /**
- * Client-side credential formatting and verification for the static frontend.
+ * Client-side credential formatting and authenticated decryption for Stage 2.
  *
- * Security note: This project builds as a static Next.js frontend with no
- * backend auth service. Credentials validated in client code are discoverable
- * inside the bundled JavaScript and do NOT provide secure authentication.
- * Replace with a server-side endpoint if real access control is required.
+ * Neither the expected credentials nor the Stage 2 message exist in plaintext
+ * anywhere in this bundle. Verification derives an AES-256-GCM key via
+ * PBKDF2-SHA-256 (600,000 iterations) and attempts to decrypt the sealed
+ * payload. Wrong credentials fail decryption cryptographically, and tampering
+ * with UI state cannot reveal content that has not been decrypted.
+ *
+ * Note: Because static hosting (GitHub Pages) serves the encrypted blob to the
+ * browser, a very low-entropy credential pair can still theoretically be
+ * brute-forced offline given sufficient compute. For true rate-limited secrecy,
+ * verify credentials on a server endpoint instead.
  */
+
+import { ENCRYPTED_STAGE2_PAYLOAD } from "./encrypted-payload";
+import type { UnlockedContent } from "@/lib/types";
 
 const DOB_FORMAT = /^\d{2}-\d{2}-\d{2}$/;
 const CGPA_FORMAT = /^(?:[0-9]|10)\.\d{2}$/;
 
-const EXPECTED_DOB = "25-09-05";
-const EXPECTED_CGPA = "8.17";
-
-export type VerifyResult =
-  | { ok: true }
-  | { ok: false; reason: "empty" | "format" | "invalid" };
+export type UnlockResult =
+  | { ok: true; content: UnlockedContent }
+  | { ok: false; reason: "empty" | "format" | "invalid" | "unsupported" };
 
 /**
  * Formats DOB input strictly as DD-MM-YY while allowing only digits.
@@ -33,13 +39,11 @@ export function formatDobInput(raw: string): string {
  * max 2 digits before decimal (<= 10) and max 2 digits after decimal.
  */
 export function formatCgpaInput(raw: string): string {
-  // Strip everything except digits and dots.
   const cleaned = raw.replace(/[^0-9.]/g, "");
   if (!cleaned) return "";
 
   const dotIndex = cleaned.indexOf(".");
   if (dotIndex === -1) {
-    // Allow up to 2 integer digits (only "10" as 2-digit value on a 10-point scale).
     const intOnly = cleaned.slice(0, 2);
     if (intOnly.length === 2 && intOnly !== "10") {
       return intOnly.slice(0, 1);
@@ -78,7 +82,36 @@ function isValidCalendarDate(dob: string): boolean {
   );
 }
 
-export function verifyCredentials(rawDob: string, rawCgpa: string): VerifyResult {
+function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(b64);
+  const buffer = new ArrayBuffer(binary.length);
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function isUnlockedContent(value: unknown): value is UnlockedContent {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.senderLabel === "string" &&
+    typeof v.senderName === "string" &&
+    typeof v.scrollIndicator === "string" &&
+    typeof v.message === "string" &&
+    Array.isArray(v.messageLines) &&
+    typeof v.wish === "string" &&
+    Array.isArray(v.wishLines) &&
+    typeof v.closingNote === "string" &&
+    typeof v.finalLine === "string"
+  );
+}
+
+export async function unlockWithCredentials(
+  rawDob: string,
+  rawCgpa: string,
+): Promise<UnlockResult> {
   const dob = rawDob.trim();
   const cgpa = rawCgpa.trim();
 
@@ -99,9 +132,53 @@ export function verifyCredentials(rawDob: string, rawCgpa: string): VerifyResult
     return { ok: false, reason: "format" };
   }
 
-  if (dob === EXPECTED_DOB && cgpa === EXPECTED_CGPA) {
-    return { ok: true };
+  const subtle = typeof globalThis !== "undefined" ? globalThis.crypto?.subtle : undefined;
+  if (!subtle) {
+    return { ok: false, reason: "unsupported" };
   }
 
-  return { ok: false, reason: "invalid" };
+  try {
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+
+    const keyMaterial = await subtle.importKey(
+      "raw",
+      encoder.encode(`${dob}|${cgpa}`),
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+
+    const aesKey = await subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: base64ToBytes(ENCRYPTED_STAGE2_PAYLOAD.salt),
+        iterations: ENCRYPTED_STAGE2_PAYLOAD.iterations,
+        hash: "SHA-256",
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["decrypt"],
+    );
+
+    const decryptedBuffer = await subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: base64ToBytes(ENCRYPTED_STAGE2_PAYLOAD.iv),
+      },
+      aesKey,
+      base64ToBytes(ENCRYPTED_STAGE2_PAYLOAD.ciphertext),
+    );
+
+    const parsed: unknown = JSON.parse(decoder.decode(decryptedBuffer));
+    if (!isUnlockedContent(parsed)) {
+      return { ok: false, reason: "invalid" };
+    }
+
+    return { ok: true, content: parsed };
+  } catch {
+    // Authentication tag verification failed — credentials do not match.
+    return { ok: false, reason: "invalid" };
+  }
 }

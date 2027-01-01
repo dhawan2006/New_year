@@ -14,23 +14,5 @@
     "verifyingLabel": "VERIFYING",
     "unlockedLabel": "UNLOCKED",
     "errorMessage": "Not you."
-  },
-  "unlocked": {
-    "senderLabel": "FROM",
-    "senderName": "Laksh Dhawan",
-    "scrollIndicator": "SCROLL TO DISCOVER",
-    "message": "You were the most beautiful part of my last year, and you will be the most beautiful part of this year as well.",
-    "messageLines": [
-      "You were the most beautiful part of my last year,",
-      "and you will be the most beautiful part",
-      "of this year as well."
-    ],
-    "wish": "Wishing you a very happy new year, may this year bring a lot of happiness to you.",
-    "wishLines": [
-      "Wishing you a very happy new year,",
-      "may this year bring a lot of happiness to you."
-    ],
-    "closingNote": "I haven't quite found the courage to send this to you directly, so I shall leave it here in the group instead.",
-    "finalLine": "Your words there in that thing, meant more to me than you could possibly imagine."
   }
 }

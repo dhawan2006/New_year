@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ensureGsap } from "@/lib/motion/gsap";
-import { formatCgpaInput, formatDobInput, verifyCredentials } from "@/lib/auth/verify";
-import type { ExperienceContent } from "@/lib/types";
+import { formatCgpaInput, formatDobInput, unlockWithCredentials } from "@/lib/auth/verify";
+import type { ExperienceContent, UnlockedContent } from "@/lib/types";
 
 export interface PrivateEntryStageProps {
   copy: ExperienceContent["entry"];
   reducedMotion: boolean;
-  onUnlocked: () => void;
+  onUnlocked: (content: UnlockedContent) => void;
 }
 
 type SubmitPhase = "idle" | "verifying" | "unlocked";
@@ -28,6 +28,8 @@ export default function PrivateEntryStage({
   const errorRef = useRef<HTMLParagraphElement | null>(null);
   const dobInputRef = useRef<HTMLInputElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attemptsRef = useRef(0);
+  const mountedRef = useRef(true);
 
   const [dob, setDob] = useState("");
   const [cgpa, setCgpa] = useState("");
@@ -78,7 +80,9 @@ export default function PrivateEntryStage({
       );
     }, root);
 
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       ctx.revert();
       if (timerRef.current) clearTimeout(timerRef.current);
     };
@@ -122,57 +126,73 @@ export default function PrivateEntryStage({
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (phase !== "idle") return;
 
     setErrorVisible(false);
     setPhase("verifying");
 
-    const verifyDelay = reducedMotion ? 80 : 480;
+    const startedAt = performance.now();
+    const result = await unlockWithCredentials(dob, cgpa);
+    if (!mountedRef.current) return;
+
+    // Preserve a refined minimum verification beat and gentle cooldown after repeated misses.
+    const backoff = result.ok ? 0 : Math.min(2600, Math.max(0, (attemptsRef.current - 1) * 700));
+    const minDuration = (reducedMotion ? 80 : 420) + backoff;
+    const waitMs = Math.max(0, minDuration - (performance.now() - startedAt));
+
+    if (waitMs > 0) {
+      await new Promise<void>((resolve) => {
+        timerRef.current = setTimeout(resolve, waitMs);
+      });
+      if (!mountedRef.current) return;
+    }
+
+    if (!result.ok) {
+      attemptsRef.current += 1;
+      setPhase("idle");
+      triggerErrorAnimation();
+      dobInputRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
+    // Clear credentials immediately once decrypted so they are not retained in memory.
+    attemptsRef.current = 0;
+    const decrypted = result.content;
+    setDob("");
+    setCgpa("");
+    setPhase("unlocked");
+
+    const exitDelay = reducedMotion ? 160 : 420;
     timerRef.current = setTimeout(() => {
-      const result = verifyCredentials(dob, cgpa);
-      if (!result.ok) {
-        setPhase("idle");
-        triggerErrorAnimation();
-        dobInputRef.current?.focus({ preventScroll: true });
+      if (!mountedRef.current) return;
+      const gsap = ensureGsap();
+      const root = rootRef.current;
+      if (!root || reducedMotion) {
+        onUnlocked(decrypted);
         return;
       }
 
-      // Clear credentials immediately once verified so they are not retained in memory.
-      setDob("");
-      setCgpa("");
-      setPhase("unlocked");
+      const targets = [
+        headingRef.current,
+        supportingRef.current,
+        fieldsRef.current,
+        buttonRef.current,
+        errorRef.current,
+      ].filter(Boolean);
 
-      const exitDelay = reducedMotion ? 160 : 420;
-      timerRef.current = setTimeout(() => {
-        const gsap = ensureGsap();
-        const root = rootRef.current;
-        if (!root || reducedMotion) {
-          onUnlocked();
-          return;
-        }
-
-        const targets = [
-          headingRef.current,
-          supportingRef.current,
-          fieldsRef.current,
-          buttonRef.current,
-          errorRef.current,
-        ].filter(Boolean);
-
-        gsap.to(targets, {
-          y: -26,
-          autoAlpha: 0,
-          duration: 0.78,
-          stagger: 0.05,
-          ease: "transitionIn",
-          onComplete: () => {
-            onUnlocked();
-          },
-        });
-      }, exitDelay);
-    }, verifyDelay);
+      gsap.to(targets, {
+        y: -26,
+        autoAlpha: 0,
+        duration: 0.78,
+        stagger: 0.05,
+        ease: "transitionIn",
+        onComplete: () => {
+          onUnlocked(decrypted);
+        },
+      });
+    }, exitDelay);
   };
 
   const buttonText =

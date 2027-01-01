@@ -8,12 +8,13 @@ import HomeReliefCanvas from "@/components/scenes/HomeReliefCanvas";
 import DhawanBadge from "./DhawanBadge";
 import PrivateEntryStage from "./PrivateEntryStage";
 import UnlockedMessageStage from "./UnlockedMessageStage";
-import type { ExperienceContent } from "@/lib/types";
+import type { ExperienceContent, UnlockedContent } from "@/lib/types";
 
 export default function RomanticExperience({ content }: { content: ExperienceContent }) {
   const reducedMotion = useReducedMotion();
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlockedContent, setUnlockedContent] = useState<UnlockedContent | null>(null);
   const [bloomSignal, setBloomSignal] = useState(0);
+  const unlocked = unlockedContent !== null;
 
   const darkTransitionRef = useRef(0);
   const cameraZoomRef = useRef(1.04);
@@ -55,12 +56,12 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
     cameraZoomRef.current = 1.0;
   }, []);
 
-  const handleUnlocked = useCallback(() => {
+  const handleUnlocked = useCallback((decrypted: UnlockedContent) => {
     // Gently bloom the WebGL sculpted plaster birds as Stage 2 opens and ensure ink mask clears.
     inkMaskRef.current = 0;
     cameraZoomRef.current = 1.0;
     setBloomSignal((n) => n + 1);
-    setUnlocked(true);
+    setUnlockedContent(decrypted);
   }, []);
 
   const handleDhawanHover = useCallback((hovering: boolean) => {
@@ -78,7 +79,7 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
         onReady={handleCanvasReady}
       />
 
-      {!unlocked ? (
+      {!unlockedContent ? (
         <>
           <DhawanBadge onHoverChange={handleDhawanHover} />
           <PrivateEntryStage
@@ -89,7 +90,7 @@ export default function RomanticExperience({ content }: { content: ExperienceCon
         </>
       ) : (
         <UnlockedMessageStage
-          copy={content.unlocked}
+          copy={unlockedContent}
           reducedMotion={reducedMotion}
           darkTransitionRef={darkTransitionRef}
           cameraZoomRef={cameraZoomRef}

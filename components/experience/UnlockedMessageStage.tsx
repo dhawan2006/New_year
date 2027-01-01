@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, type MutableRefObject } from "react";
 import { ensureGsap, ScrollTrigger } from "@/lib/motion/gsap";
-import type { ExperienceContent } from "@/lib/types";
+import type { UnlockedContent } from "@/lib/types";
 
 export interface UnlockedMessageStageProps {
-  copy: ExperienceContent["unlocked"];
+  copy: UnlockedContent;
   reducedMotion: boolean;
   darkTransitionRef: MutableRefObject<number>;
   cameraZoomRef: MutableRefObject<number>;
